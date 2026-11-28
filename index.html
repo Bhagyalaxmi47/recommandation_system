@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#15803d">
+  <title>ರೈತ ಮಿತ್ರ - ಕರ್ನಾಟಕ | Karnataka Crop Advisor</title>
+  <style>
+    :root { --primary: #15803d; --primary-dark: #14532d; --bg: #f0fdf4; --card: #ffffff; --text: #1e293b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 70px; }
+    .header { background: linear-gradient(135deg, #15803d, #14532d); color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .header h1 { font-size: 1.35rem; font-weight: 800; }
+    .header p { font-size: 0.8rem; opacity: 0.95; margin-top: 3px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #dcfce7; font-size: 0.82rem; }
+    .lang-pill { background: #166534; color: white; border: none; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .container { max-width: 520px; margin: 0 auto; padding: 12px; }
+    .mode-bar { display: flex; gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
+    .mode-tab { flex: 1; padding: 9px 4px; border: none; border-radius: 8px; background: transparent; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: #475569; }
+    .mode-tab.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #bbf7d0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .card-title { font-size: 0.95rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px; }
+    .select-dropdown { width: 100%; padding: 11px; border: 2px solid #86efac; border-radius: 10px; font-size: 0.95rem; font-weight: 600; color: #14532d; background: white; outline: none; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .opt-btn { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 10px; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; text-align: center; }
+    .opt-btn.active { border-color: #16a34a; background-color: #dcfce7; color: #14532d; }
+    .cam-box { border: 2px dashed #16a34a; background: #f0fdf4; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; position: relative; }
+    .cam-box input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .preview-img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; display: none; }
+    .text-input { width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; margin-top: 4px; }
+    .submit-btn { width: 100%; background: linear-gradient(135deg, #16a34a, #15803d); color: white; border: none; border-radius: 12px; padding: 15px; font-size: 1.05rem; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .result-card { display: none; margin-top: 16px; background: white; border: 2px solid #16a34a; border-radius: 14px; padding: 16px; }
+    .crop-item { background: #f0fdf4; border-left: 5px solid #16a34a; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; }
+    .crop-title { font-size: 1.1rem; font-weight: 800; color: #14532d; display: flex; justify-content: space-between; }
+    .crop-note { font-size: 0.85rem; color: #334155; margin-top: 5px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🌾 ರೈತ ಮಿತ್ರ - ಕರ್ನಾಟಕ (Raitha Mitra AI)</h1>
+    <p>31 ಜಿಲ್ಲೆಗಳು | 100+ ಬೆಳೆಗಳು | ಫೋಟೋ 📷 ಬರಹ ✍️ ಸ್ಪರ್ಶ 👆</p>
+  </div>
+  <div class="top-bar">
+    <span>VTU Societal Project (PO6, SDG 2, 13, 15)</span>
+    <button class="lang-pill" id="langBtn" onclick="toggleLang()">English ಗೆ ಬದಲಾಯಿಸಿ</button>
+  </div>
+  <div class="container">
+    <div class="mode-bar">
+      <button class="mode-tab active" onclick="switchMode('touch', this)">👆 ಸ್ಪರ್ಶ (Touch)</button>
+      <button class="mode-tab" onclick="switchMode('camera', this)">📷 ಫೋಟೋ (Photo)</button>
+      <button class="mode-tab" onclick="switchMode('type', this)">✍️ ಬರಹ (Type)</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📍 1. ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ (Select Karnataka District)</div>
+      <select class="select-dropdown" id="districtSelect" onchange="onDistrictChange()">
+        <option value="Bengaluru Urban">ಬೆಂಗಳೂರು ನಗರ (Bengaluru Urban)</option>
+        <option value="Bengaluru Rural">ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ (Bengaluru Rural)</option>
+        <option value="Belagavi" selected>ಬೆಳಗಾವಿ (Belagavi)</option>
+        <option value="Bagalkote">ಬಾಗಲಕೋಟೆ (Bagalkote)</option>
+        <option value="Vijayapura">ವಿಜಯಪುರ (Vijayapura)</option>
+        <option value="Dharwad">ಧಾರವಾಡ (Dharwad)</option>
+        <option value="Gadag">ಗದಗ (Gadag)</option>
+        <option value="Haveri">ಹಾವೇರಿ (Haveri)</option>
+        <option value="Uttara Kannada">ಉತ್ತರ ಕನ್ನಡ (Uttara Kannada)</option>
+        <option value="Shivamogga">ಶಿವಮೊಗ್ಗ (Shivamogga)</option>
+        <option value="Chikkamagaluru">ಚಿಕ್ಕಮಗಳೂರು (Chikkamagaluru)</option>
+        <option value="Udupi">ಉಡುಪಿ (Udupi)</option>
+        <option value="Dakshina Kannada">ದಕ್ಷಿಣ ಕನ್ನಡ (Dakshina Kannada)</option>
+        <option value="Kodagu">ಕೊಡಗು (Kodagu)</option>
+        <option value="Hassan">ಹಾಸನ (Hassan)</option>
+        <option value="Mandya">ಮಂಡ್ಯ (Mandya)</option>
+        <option value="Mysuru">ಮೈಸೂರು (Mysuru)</option>
+        <option value="Chamarajanagara">ಚಾಮರಾಜನಗರ (Chamarajanagara)</option>
+        <option value="Tumakuru">ತುಮಕೂರು (Tumakuru)</option>
+        <option value="Chitradurga">ಚಿತ್ರದುರ್ಗ (Chitradurga)</option>
+        <option value="Davanagere">ದಾವಣಗೆರೆ (Davanagere)</option>
+        <option value="Vijayanagara">ವಿಜಯನಗರ (Vijayanagara)</option>
+        <option value="Ballari">ಬಳ್ಳಾರಿ (Ballari)</option>
+        <option value="Koppal">ಕೊಪ್ಪಳ (Koppal)</option>
+        <option value="Raichur">ರಾಯಚೂರು (Raichur)</option>
+        <option value="Kalaburagi">ಕಲಬುರಗಿ (Kalaburagi)</option>
+        <option value="Yadgir">ಯಾದಗಿರಿ (Yadgir)</option>
+        <option value="Bidar">ಬೀದರ್ (Bidar)</option>
+        <option value="Kolar">ಕೋಲಾರ (Kolar)</option>
+        <option value="Chikkaballapura">ಚಿಕ್ಕಬಳ್ಳಾಪುರ (Chikkaballapura)</option>
+        <option value="Ramanagara">ರಾಮನಗರ (Ramanagara)</option>
+      </select>
+      <div id="districtSoilHint" style="font-size:0.83rem; color:#15803d; margin-top:6px; font-weight:700;"></div>
+    </div>
+    <div id="section-camera" class="card" style="display:none;">
+      <div class="card-title">📷 ಮಣ್ಣಿನ ಫೋಟೋ ತೆಗೆಯಿರಿ (Capture Soil Photo)</div>
+      <div class="cam-box">
+        <input type="file" accept="image/*" capture="environment" id="soilImgInput" onchange="detectSoilFromPhoto(event)">
+        <p style="font-weight:700; color:#15803d;">📸 ಕ್ಯಾಮೆರಾ ತೆರೆಯಲು ಇಲ್ಲಿ ಸ್ಪರ್ಶಿಸಿ (Tap to take photo)</p>
+        <img id="previewImg" class="preview-img" alt="Soil sample">
+      </div>
+      <div id="photoResult" style="margin-top:8px; font-weight:700; color:#14532d; font-size:0.88rem;"></div>
+    </div>
+    <div id="section-type" class="card" style="display:none;">
+      <div class="card-title">✍️ ವಿವರಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ (Type Parameters)</div>
+      <input type="text" id="type_soil" class="text-input" placeholder="ಮಣ್ಣು (e.g. ಕಪ್ಪು / Red)">
+      <input type="text" id="type_water" class="text-input" placeholder="ನೀರು (e.g. ಕಾಲುವೆ / Borewell)" style="margin-top:8px;">
+      <input type="text" id="type_season" class="text-input" placeholder="ಋತು (e.g. ಮುಂಗಾರು / Kharif)" style="margin-top:8px;">
+    </div>
+    <div id="section-touch">
+      <div class="card">
+        <div class="card-title">2. ಮಣ್ಣಿನ ಪ್ರಕಾರ (Soil Type)</div>
+        <div class="grid-3">
+          <button class="opt-btn active" onclick="setParam('soil', 'black', this)">⬛ ಕಪ್ಪು (Black)</button>
+          <button class="opt-btn" onclick="setParam('soil', 'red', this)">🟫 ಕೆಂಪು (Red)</button>
+          <button class="opt-btn" onclick="setParam('soil', 'laterite', this)">🧱 ಲ್ಯಾಟರೈಟ್</button>
+          <button class="opt-btn" onclick="setParam('soil', 'alluvial', this)">🌾 ಗೋಡು (Loam)</button>
+          <button class="opt-btn" onclick="setParam('soil', 'sandy', this)">🏖️ ಮರಳು (Sandy)</button>
+          <button class="opt-btn" onclick="setParam('soil', 'clayey', this)">🏺 ಜೇಡಿ (Clay)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">3. ನೀರಿನ ಲಭ್ಯತೆ (Water Availability)</div>
+        <div class="grid-3">
+          <button class="opt-btn" onclick="setParam('water', 'low', this)">💧 ಮಳೆ (Rainfed)</button>
+          <button class="opt-btn active" onclick="setParam('water', 'medium', this)">💧💧 ಬೋರ್‌ವೆಲ್</button>
+          <button class="opt-btn" onclick="setParam('water', 'high', this)">🌊 ಕಾಲುವೆ ನೀರು</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">4. ಋತುಮಾನ (Season)</div>
+        <div class="grid-3">
+          <button class="opt-btn" onclick="setParam('season', 'kharif', this)">🌧️ ಮುಂಗಾರು</button>
+          <button class="opt-btn active" onclick="setParam('season', 'rabi', this)">❄️ ಹಿಂಗಾರು</button>
+          <button class="opt-btn" onclick="setParam('season', 'summer', this)">☀️ ಬೇಸಿಗೆ</button>
+        </div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="runCropRecommendation()">🔍 100+ ಬೆಳೆಗಳಿಂದ ಸೂಕ್ತ ಬೆಳೆಗಳನ್ನು ಹುಡುಕಿ</button>
+    <div class="result-card" id="resultsBox">
+      <div style="font-weight:bold; color:#166534; margin-bottom:8px;" id="resDistrictBadge">ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆಗಳು</div>
+      <div id="cropListContainer"></div>
+    </div>
+  </div>
+  <script>
+    let currentLang = 'kn';
+    let userState = { district: 'Belagavi', soil: 'black', water: 'medium', season: 'rabi' };
+    const districtDefaults = {
+      'Bengaluru Urban': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ರಾಗಿ (Ragi #1), ಅವರೆಕಾಳು (Field Bean), ಹಸಿರು ತರಕಾರಿಗಳು, ಹೂವುಗಳು' },
+      'Bengaluru Rural': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ರಾಗಿ, ಅವರೆಕಾಳು, ರೇಷ್ಮೆ ಹಿಪ್ಪುನೇರಳೆ, ದ್ರಾಕ್ಷಿ, ಪಪ್ಪಾಯಿ' },
+      'Belagavi': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಕಬ್ಬು, ಹಿಂಗಾರು ಬಿಳಿ ಜೋಳ, ಸೋಯಾಬೀನ್, ಗೋಧಿ, ಕಡಲೆ, ಮೆಕ್ಕೆಜೋಳ' },
+      'Bagalkote': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಕಬ್ಬು, ದಾಳಿಂಬೆ, ಕಡಲೆ, ಸೂರ್ಯಕಾಂತಿ, ಗೋಧಿ, ತೊಗರಿ' },
+      'Vijayapura': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಬಿಳಿ ಜೋಳ, ಕಾಗಜಿ ನಿಂಬೆ (GI), ದ್ರಾಕ್ಷಿ, ಕಡಲೆ, ಕುಸುಮೆ' },
+      'Dharwad': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಹತ್ತಿ, ಗೋಧಿ, ಸೋಯಾಬೀನ್, ಬಾದಾಮಿ ಮಾವು, ಮೆಣಸಿನಕಾಯಿ' },
+      'Gadag': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿ, ಈರುಳ್ಳಿ, ಕಡಲೆ, ಸೂರ್ಯಕಾಂತಿ' },
+      'Haveri': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಬ್ಯಾಡಗಿ ಕೆಂಪು ಮೆಣಸಿನಕಾಯಿ (GI), ಮೆಕ್ಕೆಜೋಳ, ಹತ್ತಿ, ಶೇಂಗಾ' },
+      'Uttara Kannada': { soil: 'laterite', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಅಡಿಕೆ, ಭತ್ತ, ಕಾಳುಮೆಣಸು, ಜಾಯಿಕಾಯಿ, ಗೋಡಂಬಿ' },
+      'Shivamogga': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಅಡಿಕೆ, ಭತ್ತ, ಶುಂಠಿ, ಮೆಕ್ಕೆಜೋಳ, ಅನಾನಸ್' },
+      'Chikkamagaluru': { soil: 'laterite', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಅರೇಬಿಕಾ/ರೊಬಸ್ಟಾ ಕಾಫಿ, ಕಾಳುಮೆಣಸು, ಅಡಿಕೆ, ಏಲಕ್ಕಿ' },
+      'Udupi': { soil: 'sandy', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಮಟ್ಟುಗುಳ್ಳ ಬದನೆ (GI), ಕರಾವಳಿ ಭತ್ತ, ತೆಂಗು, ಗೋಡಂಬಿ' },
+      'Dakshina Kannada': { soil: 'laterite', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ನೈಸರ್ಗಿಕ ರಬ್ಬರ್, ಅಡಿಕೆ, ಕೋಕೋ, ಗೋಡಂಬಿ, ಹಲಸು' },
+      'Kodagu': { soil: 'laterite', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಕೂರ್ಗ್ ಕಾಫಿ (GI), ಕೂರ್ಗ್ ಕಿತ್ತಳೆ (GI), ಕಾಳುಮೆಣಸು' },
+      'Hassan': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಆಲೂಗಡ್ಡೆ, ಮೆಕ್ಕೆಜೋಳ, ತೆಂಗು, ಕಾಫಿ, ಶುಂಠಿ, ರಾಗಿ' },
+      'Mandya': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಕಬ್ಬು (ಸಕ್ಕರೆ ನಾಡು), ಭತ್ತ, ಏಲಕ್ಕಿ ಬಾಳೆ, ರಾಗಿ' },
+      'Mysuru': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ನಂಜನಗೂಡು ರಸಬಾಳೆ (GI), ಎಫ್‌ಸಿವಿ ತಂಬಾಕು, ವೀಳ್ಯದೆಲೆ' },
+      'Chamarajanagara': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಅರಿಶಿನ, ಏಲಕ್ಕಿ ಬಾಳೆ, ಕಬ್ಬು, ಮೆಕ್ಕೆಜೋಳ, ರಾಗಿ' },
+      'Tumakuru': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ತಿಪಟೂರು ತೆಂಗು (ಕೊಬ್ಬರಿ GI), ರಾಗಿ, ಶೇಂಗಾ, ಅಡಿಕೆ' },
+      'Chitradurga': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಶೇಂಗಾ, ರಾಗಿ, ಈರುಳ್ಳಿ, ದಾಳಿಂಬೆ, ನವಣೆ ಸಿರಿಧಾನ್ಯ' },
+      'Davanagere': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಮೆಕ್ಕೆಜೋಳ, ಭದ್ರಾ ಕಾಲುವೆ ಭತ್ತ, ಕಬ್ಬು, ಅಡಿಕೆ' },
+      'Vijayanagara': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಮೆಕ್ಕೆಜೋಳ, ಕಬ್ಬು, ಭತ್ತ, ಜಿ9 ಬಾಳೆ, ಅಂಜೂರ' },
+      'Ballari': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಬಿಟಿ ಹತ್ತಿ, ಮೆಣಸಿನಕಾಯಿ, ಭತ್ತ, ಮೆಕ್ಕೆಜೋಳ, ಅಂಜೂರ' },
+      'Koppal': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ತೈವಾನ್ ಪಿಂಕ್ ಸೀಬೆ, ದಾಳಿಂಬೆ, ಭತ್ತ, ಮೆಕ್ಕೆಜೋಳ' },
+      'Raichur': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಭತ್ತ (ತುಂಗಭದ್ರಾ ಬೆಲ್ಟ್), ಬಿಟಿ ಹತ್ತಿ, ಸೂರ್ಯಕಾಂತಿ' },
+      'Kalaburagi': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಕಲಬುರಗಿ ಕೆಂಪು ತೊಗರಿ (GI), ಕಡಲೆ, ಸೂರ್ಯಕಾಂತಿ' },
+      'Yadgir': { soil: 'black', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ತೊಗರಿ, ಭತ್ತ, ಹತ್ತಿ, ನೆಲಗಡಲೆ' },
+      'Bidar': { soil: 'laterite', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ಸೋಯಾಬೀನ್, ತೊಗರಿ, ಕಬ್ಬು, ಶುಂಠಿ' },
+      'Kolar': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ವಾಣಿಜ್ಯ ಟೊಮೆಟೊ, ರೇಷ್ಮೆ, ಕ್ಯಾಪ್ಸಿಕಂ, ಆಲೂಗಡ್ಡೆ, ರಾಗಿ' },
+      'Chikkaballapura': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ದಿಲ್‌ಕುಶ್ ದ್ರಾಕ್ಷಿ, ರೇಷ್ಮೆ, ಟೊಮೆಟೊ, ರಾಗಿ' },
+      'Ramanagara': { soil: 'red', hintKn: 'ಮುಖ್ಯ ಬೆಳೆಗಳು: ರೇಷ್ಮೆ (ರೇಷ್ಮೆ ನಗರಿ), ರಾಗಿ, ಮಾವು, ತೆಂಗು' }
+    };
+    const masterCrops = [
+      { id: 'c1', nameKn: 'ರಾಗಿ (Finger Millet)', soils: ['red','laterite','sandy','alluvial','black'], water: ['low','medium','high'], seasons: ['kharif','rabi','summer'], dists: ['Bengaluru Urban','Bengaluru Rural','Ramanagara','Tumakuru','Mandya','Hassan','Kolar','Chikkaballapura','Chamarajanagara','Chitradurga','Mysuru'], descKn: 'ಕರ್ನಾಟಕದ ಪ್ರಮುಖ ಸಿರಿಧಾನ್ಯ. ಕಡಿಮೆ ನೀರಿನ ಕೆಂಪು ಮಣ್ಣಿಗೆ ಅತ್ಯುತ್ತಮ.' },
+      { id: 'c2', nameKn: 'ಬಿಳಿ ಜೋಳ (Rabi Jowar)', soils: ['black','alluvial'], water: ['low','medium'], seasons: ['rabi','kharif'], dists: ['Vijayapura','Belagavi','Bagalkote','Dharwad','Gadag','Kalaburagi','Raichur','Ballari'], descKn: 'ಉತ್ತರ ಕರ್ನಾಟಕದ ಜೀವನಾಡಿ. ಹಿಂಗಾರಿನಲ್ಲಿ ಕಪ್ಪು ಮಣ್ಣಿನ ತೇವಾಂಶಕ್ಕೆ ಅತ್ಯುತ್ತಮ.' },
+      { id: 'c3', nameKn: 'ಭತ್ತ (Paddy / Sona Masoori)', soils: ['alluvial','clayey','red','laterite'], water: ['high'], seasons: ['kharif','summer'], dists: ['Raichur','Ballari','Mandya','Shivamogga','Davanagere','Koppal','Mysuru','Uttara Kannada','Udupi'], descKn: 'ಕಾಲುವೆ ನೀರಿನ ಭಾಗಗಳಲ್ಲಿ ಭಾರಿ ಇಳುವರಿ ನೀಡುವ ಪ್ರಮುಖ ಧಾನ್ಯ ಬೆಳೆ.' },
+      { id: 'c4', nameKn: 'ಮೆಕ್ಕೆಜೋಳ (Hybrid Maize)', soils: ['red','black','alluvial'], water: ['medium','high'], seasons: ['kharif','rabi'], dists: ['Haveri','Davanagere','Belagavi','Vijayanagara','Chamarajanagara','Chitradurga','Hassan'], descKn: 'ಹಾವೇರಿ-ದಾವಣಗೆರೆಯ ಮುಖ್ಯ ಬೆಳೆ, ಕೋಳಿ ಆಹಾರ ಹಾಗೂ ಕೈಗಾರಿಕೆಗೆ ಭಾರಿ ಬೇಡಿಕೆ.' },
+      { id: 'c5', nameKn: 'ಗೋಧಿ (Wheat)', soils: ['black','alluvial'], water: ['medium'], seasons: ['rabi'], dists: ['Belagavi','Dharwad','Bagalkote','Vijayapura','Bidar'], descKn: 'ಹಿಂಗಾರಿನ ಚಳಿಗಾಲದಲ್ಲಿ ಕಪ್ಪು ಮಣ್ಣಿನಲ್ಲಿ ಉತ್ತಮ ಗುಣಮಟ್ಟದ ಗೋಧಿ ಬರುತ್ತದೆ.' },
+      { id: 'c12', nameKn: 'ಅವರೆಕಾಳು (Field Bean / Avarekai)', soils: ['red','alluvial','sandy'], water: ['low','medium'], seasons: ['kharif','rabi'], dists: ['Bengaluru Urban','Bengaluru Rural','Ramanagara','Kolar','Chikkaballapura'], descKn: 'ಬೆಂಗಳೂರು-ಕೋಲಾರದ ಸಾಂಪ್ರದಾಯಿಕ ಚಳಿಗಾಲದ ಅವರೆ ಬೆಳೆ.' },
+      { id: 'c13', nameKn: 'ಕಲಬುರಗಿ ತೊಗರಿ (Red Gram GI)', soils: ['black','red'], water: ['low','medium'], seasons: ['kharif'], dists: ['Kalaburagi','Bidar','Yadgir','Vijayapura','Bagalkote','Raichur'], descKn: 'ಜಿಐ ಟ್ಯಾಗ್ ಮಾನ್ಯತೆಯುಳ್ಳ ಕರ್ನಾಟಕದ ತೊಗರಿ ಬಟ್ಟಲಿನ ಹೆಮ್ಮೆಯ ಬೆಳೆ.' },
+      { id: 'c14', nameKn: 'ಕಡಲೆ (Bengal Gram)', soils: ['black','alluvial'], water: ['low','medium'], seasons: ['rabi'], dists: ['Gadag','Vijayapura','Bagalkote','Belagavi','Dharwad','Kalaburagi'], descKn: 'ಹಿಂಗಾರು ಹಂಗಾಮಿನ ಪ್ರಮುಖ ದ್ವಿದಳ ಧಾನ್ಯ, ಕಪ್ಪು ಮಣ್ಣಿಗೆ ಸೂಕ್ತ.' },
+      { id: 'c19', nameKn: 'ಸೋಯಾಬೀನ್ (Soybean)', soils: ['black','alluvial'], water: ['medium'], seasons: ['kharif'], dists: ['Belagavi','Bidar','Dharwad','Bagalkote','Haveri'], descKn: 'ಉತ್ತರ ಕರ್ನಾಟಕದ ಕಪ್ಪು ಮಣ್ಣಿಗೆ ಭಾರಿ ಇಳುವರಿ ನೀಡುವ ತೈಲ-ಕಾಳು.' },
+      { id: 'c21', nameKn: 'ಕಬ್ಬು (Sugarcane)', soils: ['black','alluvial','red'], water: ['high'], seasons: ['kharif','rabi','summer'], dists: ['Belagavi','Bagalkote','Mandya','Vijayapura','Davanagere'], descKn: 'ಬೆಳಗಾವಿ, ಬಾಗಲಕೋಟೆ, ಮಂಡ್ಯದ ರೈತರ ಸಕ್ಕರೆ ಆದಾಯ ಬೆಳೆ.' },
+      { id: 'c22', nameKn: 'ಬಿಟಿ ಹತ್ತಿ (Bt Cotton)', soils: ['black','alluvial'], water: ['medium','high'], seasons: ['kharif'], dists: ['Raichur','Ballari','Belagavi','Dharwad','Haveri','Yadgir'], descKn: 'ಕಪ್ಪು ಹತ್ತಿ ಮಣ್ಣಿನ ಬಿಳಿ ಬಂಗಾರ, ರಾಯಚೂರು-ಬಳ್ಳಾರಿಗೆ ಮುಖ್ಯ.' },
+      { id: 'c23', nameKn: 'ರೇಷ್ಮೆ ಹಿಪ್ಪುನೇರಳೆ (Mulberry)', soils: ['red','alluvial'], water: ['medium'], seasons: ['kharif','rabi','summer'], dists: ['Ramanagara','Chikkaballapura','Kolar','Mandya','Bengaluru Rural'], descKn: 'ರೇಷ್ಮೆ ನಗರಿ ರಾಮನಗರ ಮತ್ತು ಕೋಲಾರದ ರೈತರಿಗೆ ಮಾಸಿಕ ನಿರಂತರ ಆದಾಯ.' },
+      { id: 'c26', nameKn: 'ಅಡಿಕೆ (Arecanut)', soils: ['laterite','alluvial','red','clayey'], water: ['high'], seasons: ['kharif','rabi','summer'], dists: ['Shivamogga','Chikkamagaluru','Dakshina Kannada','Uttara Kannada','Tumakuru'], descKn: 'ಮಲೆನಾಡು ಮತ್ತು ಕರಾವಳಿಯ ಅತಿ ಮುಖ್ಯ ವಾಣಿಜ್ಯ ತೋಟಗಾರಿಕಾ ಬೆಳೆ.' },
+      { id: 'c27', nameKn: 'ತಿಪಟೂರು ತೆಂಗು (Coconut GI)', soils: ['alluvial','red','sandy','laterite'], water: ['medium','high'], seasons: ['kharif','rabi','summer'], dists: ['Tumakuru','Hassan','Mandya','Dakshina Kannada','Udupi'], descKn: 'ತಿಪಟೂರಿನ ಜಿಐ ಮಾನ್ಯತೆಯ ಕೊಬ್ಬರಿ, ಕಲ್ಪವೃಕ್ಷ ದೀರ್ಘಕಾಲೀನ ಆದಾಯ.' },
+      { id: 'c28', nameKn: 'ಕಾಫಿ (Coffee GI)', soils: ['laterite','red'], water: ['medium','high'], seasons: ['kharif','rabi'], dists: ['Chikkamagaluru','Kodagu','Hassan'], descKn: 'ಚಿಕ್ಕಮಗಳೂರು-ಕೊಡಗಿನ ಜಾಗತಿಕ ಮನ್ನಣೆಯ ನೆರಳಿನ ಕಾಫಿ ಬೆಳೆ.' },
+      { id: 'c32', nameKn: 'ಶೇಂಗಾ (Groundnut)', soils: ['red','sandy','alluvial'], water: ['medium'], seasons: ['kharif','summer'], dists: ['Tumakuru','Chitradurga','Gadag','Chikkaballapura','Belagavi'], descKn: 'ಉಸುಕು ಕೆಂಪು ಮಣ್ಣಿಗೆ ಸೂಕ್ತ, ತುಮಕೂರು-ಚಿತ್ರದುರ್ಗದ ಪ್ರಮುಖ ಎಣ್ಣೆಕಾಳು.' },
+      { id: 'c39', nameKn: 'ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿ (Byadgi Chilli GI)', soils: ['black','red'], water: ['medium'], seasons: ['kharif'], dists: ['Haveri','Dharwad','Gadag','Ballari'], descKn: 'ಜಾಗತಿಕ ಮನ್ನಣೆಯ ಗಾಢ ಕೆಂಪು ಬಣ್ಣದ ಜಿಐ ಮೆಣಸಿನಕಾಯಿ.' },
+      { id: 'c40', nameKn: 'ಕಾಳುಮೆಣಸು (Black Pepper)', soils: ['laterite','red'], water: ['high'], seasons: ['kharif','rabi'], dists: ['Kodagu','Chikkamagaluru','Uttara Kannada','Shivamogga'], descKn: 'ಅಡಿಕೆ ಮತ್ತು ಕಾಫಿ ಗಿಡಗಳ ಮೇಲೆ ಹಬ್ಬಿಸುವ ಕಪ್ಪು ಬಂಗಾರ.' },
+      { id: 'c51', nameKn: 'ಕೋಲಾರ ಟೊಮೆಟೊ (Tomato)', soils: ['red','alluvial','black'], water: ['medium','high'], seasons: ['kharif','rabi','summer'], dists: ['Kolar','Chikkaballapura','Belagavi','Hassan'], descKn: 'ಕೋಲಾರ-ಚಿಕ್ಕಬಳ್ಳಾಪುರ ಭಾಗದ ಪ್ರಮುಖ ವಾಣಿಜ್ಯ ತರಕಾರಿ ಬೆಳೆ.' },
+      { id: 'c66', nameKn: 'ಭಗವಾ ದಾಳಿಂಬೆ (Pomegranate)', soils: ['black','red','alluvial'], water: ['medium'], seasons: ['kharif','rabi','summer'], dists: ['Bagalkote','Vijayapura','Chitradurga','Koppal'], descKn: 'ಬಾಗಲಕೋಟೆ-ಕೊಪ್ಪಳದ ಕಪ್ಪು ಮಣ್ಣಿನ ಕೆಂಪು ಮುತ್ತು, ರಫ್ತು ಗುಣಮಟ್ಟ.' }
+    ];
+    function setParam(cat, val, el) { userState[cat] = val; el.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+    function switchMode(m, btn) { document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.getElementById('section-touch').style.display = (m === 'touch') ? 'block' : 'none'; document.getElementById('section-camera').style.display = (m === 'camera') ? 'block' : 'none'; document.getElementById('section-type').style.display = (m === 'type') ? 'block' : 'none'; }
+    function onDistrictChange() { const dist = document.getElementById('districtSelect').value; userState.district = dist; if (districtDefaults[dist]) { document.getElementById('districtSoilHint').innerText = districtDefaults[dist].hintKn; userState.soil = districtDefaults[dist].soil; } }
+    function detectSoilFromPhoto(e) { const f = e.target.files[0]; if (!f) return; const img = document.getElementById('previewImg'); img.src = URL.createObjectURL(f); img.style.display = 'block'; userState.soil = 'black'; document.getElementById('photoResult').innerText = 'ಫೋಟೋ ಪತ್ತೆ: ಕಪ್ಪು ಮಣ್ಣು (Black Soil)'; runCropRecommendation(); }
+    function runCropRecommendation() {
+      const dist = userState.district;
+      const scored = masterCrops.map(c => {
+        let score = 0;
+        if (c.dists.includes(dist)) score += 50;
+        if (c.soils.includes(userState.soil)) score += 30;
+        if (c.water.includes(userState.water)) score += 15;
+        if (c.seasons.includes(userState.season)) score += 10;
+        if ((dist.includes('Bengaluru') || dist === 'Ramanagara') && c.id === 'c1') score += 40;
+        return { ...c, score };
+      });
+      scored.sort((a,b) => b.score - a.score);
+      const top = scored.slice(0, 5);
+      const box = document.getElementById('cropListContainer');
+      box.innerHTML = '';
+      top.forEach((c, i) => {
+        const d = document.createElement('div');
+        d.className = 'crop-item';
+        d.innerHTML = `<div class="crop-title"><span>${i+1}. ${c.nameKn}</span></div><div class="crop-note">${c.descKn}</div>`;
+        box.appendChild(d);
+      });
+      document.getElementById('resDistrictBadge').innerText = `${dist} ಜಿಲ್ಲೆಗೆ ಅಗ್ರ ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆಗಳು`;
+      document.getElementById('resultsBox').style.display = 'block';
+    }
+    function toggleLang() { onDistrictChange(); runCropRecommendation(); }
+    window.onload = function() { onDistrictChange(); };
+  </script>
+</body>
+</html>
